@@ -8,17 +8,24 @@ const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ limit: '10mb', extended: true }));
 
 const authRoutes = require('./routes/auth');
 const catchRoutes = require('./routes/catches');
 const speciesRoutes = require('./routes/species');
 const baitRoutes = require('./routes/baits');
+const scenicSpotRoutes = require('./routes/scenicSpots');
+const dangerousSpotRoutes = require('./routes/dangerousSpots');
+const rankingRoutes = require('./routes/rankings');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/catches', catchRoutes);
 app.use('/api/species', speciesRoutes);
 app.use('/api/baits', baitRoutes);
+app.use('/api/scenic-spots', scenicSpotRoutes);
+app.use('/api/dangerous-spots', dangerousSpotRoutes);
+app.use('/api/rankings', rankingRoutes);
 
 app.get('/', (req, res) => {
     res.send('API App Pesca is running');
@@ -29,6 +36,18 @@ const User = require('./models/User');
 const Species = require('./models/Species');
 const Bait = require('./models/Bait');
 const Catch = require('./models/Catch');
+const ScenicSpot = require('./models/ScenicSpot');
+const DangerousSpot = require('./models/DangerousSpot');
+
+// Define Associations
+User.hasMany(Catch, { foreignKey: 'userId' });
+Catch.belongsTo(User, { foreignKey: 'userId' });
+
+User.hasMany(ScenicSpot, { foreignKey: 'userId' });
+ScenicSpot.belongsTo(User, { foreignKey: 'userId' });
+
+User.hasMany(DangerousSpot, { foreignKey: 'userId' });
+DangerousSpot.belongsTo(User, { foreignKey: 'userId' });
 
 // Import seed data
 const mockSpecies = require('./models/mockSpecies');
@@ -39,7 +58,7 @@ const bcrypt = require('bcryptjs');
 app.listen(PORT, async () => {
     console.log(`Server running on port ${PORT}`);
     try {
-        await sequelize.sync({ force: false }); // force: true will drop tables on every restart
+        await sequelize.sync({ alter: true }); // Alter table to match model changes
         console.log('Database synced successfully');
 
         // SEED DATA IF EMPTY

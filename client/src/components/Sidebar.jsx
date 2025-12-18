@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Home, Fish, BookOpen, Utensils, LogOut, Anchor, X } from 'lucide-react';
+import { Home, Fish, BookOpen, Utensils, LogOut, Anchor, X, Trophy, User } from 'lucide-react';
 
 export default function Sidebar({ isOpen, onClose }) {
     const { logout, user } = useAuth();
@@ -12,6 +12,8 @@ export default function Sidebar({ isOpen, onClose }) {
         { path: '/dashboard', label: 'Dashboard', icon: Home },
         { path: '/guide', label: 'Guia de Espécies', icon: BookOpen },
         { path: '/baits', label: 'Catálogo de Iscas', icon: Utensils },
+        { path: '/ranking', label: 'Ranking', icon: Trophy },
+        { path: '/profile', label: 'Meu Perfil', icon: User },
     ];
 
     return (

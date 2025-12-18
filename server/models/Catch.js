@@ -27,6 +27,10 @@ const Catch = sequelize.define('Catch', {
         type: DataTypes.STRING,
         defaultValue: 'https://images.unsplash.com/photo-1544551763-46a8723ba3f9?q=80&w=200&auto=format&fit=crop'
     },
+    bait: {
+        type: DataTypes.STRING,
+        allowNull: true
+    },
     date: {
         type: DataTypes.DATE,
         defaultValue: DataTypes.NOW

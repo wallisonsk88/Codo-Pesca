@@ -1,21 +1,27 @@
 import { useState, useEffect } from 'react';
-import { X } from 'lucide-react'; // X is unused in this component but was in previous version, can be removed if cleaner
+import { X, PlusCircle } from 'lucide-react';
 
-export default function CatchForm({ onAdd, locationPicked }) {
+export default function CatchForm({ onAdd, initialData = null }) {
     const [species, setSpecies] = useState('');
     const [weight, setWeight] = useState('');
     const [location, setLocation] = useState('');
     const [image, setImage] = useState('');
-    const [latitude, setLatitude] = useState('');
-    const [longitude, setLongitude] = useState('');
+    const [bait, setBait] = useState('');
+    const [loadingLocation, setLoadingLocation] = useState(false);
+    const [latitude, setLatitude] = useState(null);
+    const [longitude, setLongitude] = useState(null);
 
     useEffect(() => {
-        if (locationPicked) {
-            setLatitude(locationPicked.lat);
-            setLongitude(locationPicked.lng);
-            setLocation('Local Selecionado no Mapa');
+        if (initialData) {
+            setSpecies(initialData.species || '');
+            setWeight(initialData.weight || '');
+            setLocation(initialData.location || '');
+            setImage(initialData.image || '');
+            setBait(initialData.bait || '');
+            setLatitude(initialData.latitude);
+            setLongitude(initialData.longitude);
         }
-    }, [locationPicked]);
+    }, [initialData]);
 
     const handleSubmit = (e) => {
         e.preventDefault();
@@ -23,17 +29,21 @@ export default function CatchForm({ onAdd, locationPicked }) {
             species,
             weight: parseFloat(weight),
             location,
+            bait,
             image,
             latitude: latitude ? parseFloat(latitude) : null,
             longitude: longitude ? parseFloat(longitude) : null
         });
-        // Reset form
-        setSpecies('');
-        setWeight('');
-        setLocation('');
-        setImage('');
-        setLatitude('');
-        setLongitude('');
+
+        if (!initialData) {
+            setSpecies('');
+            setWeight('');
+            setLocation('');
+            setImage('');
+            setBait('');
+            setLatitude(null);
+            setLongitude(null);
+        }
     };
 
     return (
@@ -74,6 +84,16 @@ export default function CatchForm({ onAdd, locationPicked }) {
                 </div>
             </div>
 
+            <div>
+                <label className="block text-sm font-semibold text-ocean-700 mb-1">Isca Utilizada</label>
+                <input
+                    className="w-full px-4 py-2 border border-ocean-200 rounded-lg focus:ring-2 focus:ring-ocean-500 focus:border-ocean-500 outline-none transition-all placeholder:text-ocean-300"
+                    placeholder="Ex: Minhoca, Artificial..."
+                    value={bait}
+                    onChange={e => setBait(e.target.value)}
+                />
+            </div>
+
             {/* Hidden or Read-only Coords */}
             <div className="grid grid-cols-2 gap-5">
                 <div>
@@ -81,7 +101,7 @@ export default function CatchForm({ onAdd, locationPicked }) {
                     <input
                         readOnly
                         className="w-full px-4 py-2 bg-gray-50 border border-ocean-100 rounded-lg text-xs text-gray-500"
-                        value={latitude}
+                        value={latitude ?? ''}
                         placeholder="-"
                     />
                 </div>
@@ -90,7 +110,7 @@ export default function CatchForm({ onAdd, locationPicked }) {
                     <input
                         readOnly
                         className="w-full px-4 py-2 bg-gray-50 border border-ocean-100 rounded-lg text-xs text-gray-500"
-                        value={longitude}
+                        value={longitude ?? ''}
                         placeholder="-"
                     />
                 </div>
@@ -111,11 +131,12 @@ export default function CatchForm({ onAdd, locationPicked }) {
             <div className="pt-4">
                 <button
                     type="submit"
-                    className="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-3 rounded-xl transition-all shadow-lg hover:shadow-ocean-500/30"
+                    className="w-full bg-ocean-600 hover:bg-ocean-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 group"
                 >
-                    Salvar Captura
+                    <PlusCircle className="w-5 h-5 group-hover:scale-110 transition-transform" />
+                    {initialData ? 'Salvar Edição' : 'Registrar Captura'}
                 </button>
             </div>
-        </form>
+        </form >
     );
 }

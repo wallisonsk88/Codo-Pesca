@@ -15,7 +15,7 @@ export default function Register() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
-        const res = await register(name, email, password);
+        const res = await register(name, email, password, avatar);
         if (res.success) {
             navigate('/dashboard');
         } else {

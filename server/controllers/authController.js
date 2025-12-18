@@ -37,8 +37,6 @@ exports.login = async (req, res) => {
     try {
         // We are using 'username' field for email in this simple setup or need to adjust model.
         // Let's assume frontend sends email but we treat it as username for now or adjust model to have email.
-        // Actually, my User model defined 'username' but not 'email'. 
-        // For simplicity in migration, I will treat 'email' input as 'username' to match model
 
         const existingUser = await User.findOne({ where: { email: email } });
 
@@ -53,7 +51,6 @@ exports.login = async (req, res) => {
 
         const token = jwt.sign({ email: existingUser.username, id: existingUser.id }, secretKey, { expiresIn: '1h' });
 
-        res.status(200).json({ result: existingUser, token });
         res.status(200).json({ result: existingUser, token });
     } catch (error) {
         res.status(500).json({ message: 'Algo deu errado no servidor.' });
@@ -121,5 +118,35 @@ exports.resetPassword = async (req, res) => {
     } catch (error) {
         console.error(error);
         res.status(500).json({ message: 'Erro ao redefinir a senha.' });
+    }
+};
+
+exports.updateProfile = async (req, res) => {
+    const { id, name, avatar } = req.body;
+    try {
+        const user = await User.findByPk(id);
+        if (!user) {
+            return res.status(404).json({ message: 'Usuário não encontrado.' });
+        }
+
+        if (name) user.username = name;
+        if (avatar) user.avatar = avatar;
+
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            message: 'Perfil atualizado com sucesso!',
+            user: {
+                id: user.id,
+                username: user.username,
+                email: user.email,
+                avatar: user.avatar,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Erro ao atualizar perfil.' });
     }
 };
